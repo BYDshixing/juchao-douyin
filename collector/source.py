@@ -19,7 +19,8 @@ import zlib
 
 
 SOURCE = "https://www.duanjugongcheng.com/cn/bangdan/douyin"
-INTERVAL = 12 * 3600
+# Hourly workflow runs can start a few minutes late. Longer site delays win.
+INTERVAL = 45 * 60
 LIMIT = 2 * 1024 * 1024
 HEADER = ["#", "剧目", "抖音热度", "跨日涨跌", "体裁", "出品方"]
 INVALID = "短剧工程公开榜单格式变化或数据不完整，已跳过本次更新。"

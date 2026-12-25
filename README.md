@@ -17,7 +17,7 @@ python -B -m unittest discover -s collector
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-访问 [本地网页](http://127.0.0.1:8080/)。网页每分钟检查已发布的汇总文件。GitHub Actions 每天北京时间 19:17 计划检查一次日榜，实际执行时间可能延迟。任务仅在访问规则允许时读取一个公开日榜，遵守冷却时间。源站访问失败、数据不完整或榜期回退时保留上次成功结果。手动检查可在 Actions 中运行 Daily digest and Pages。推送代码不触发源站请求。
+访问 [本地网页](http://127.0.0.1:8080/)。网页每分钟检查已发布的汇总文件。GitHub Actions 每小时第 17 分钟 计划检查一次日榜，实际执行时间可能延迟。任务仅在访问规则允许时读取一个公开日榜，遵守冷却时间。源站访问失败、数据不完整或榜期回退时保留上次成功结果并在页面提示。手动检查可在 Actions 中运行 Daily digest and Pages。推送代码不触发源站请求。
 
 ## 发布范围
 

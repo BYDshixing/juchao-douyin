@@ -38,6 +38,27 @@ class Response(io.BytesIO):
 
 
 class DigestTests(TestCase):
+    @patch("builtins.print")
+    @patch("source.fetch")
+    def test_scheduled_error_and_recovery(self, fetch, _log):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)
+            with patch.multiple(build, DOC=path/"brief.json", NEXT=path/".next-check"):
+                old = build.summarize(fixture(), CHECKED)
+                build.DOC.write_text(json.dumps(old), encoding="utf-8")
+                fetch.side_effect = source.AdapterError("rate_limit", "sensitive", retry_after=7200)
+                build.scheduled()
+                failed = json.loads(build.DOC.read_text(encoding="utf-8"))
+                self.assertEqual(failed.pop("failure")["reason"], "rate_limit")
+                self.assertEqual(failed, old)
+                build.scheduled()
+                fetch.assert_called_once()
+                fetch.side_effect = None
+                fetch.return_value = fixture(), source.INTERVAL
+                with patch("build.time.time", return_value=int(build.NEXT.read_text())+1):
+                    build.scheduled()
+                self.assertNotIn("failure",json.loads(build.DOC.read_text(encoding="utf-8")))
+
     def test_single_comic_category_and_aggregation(self):
         data = build.summarize(fixture(), CHECKED)
         self.assertEqual([data[k] for k in ("total", "comics", "up", "down", "comparable")],

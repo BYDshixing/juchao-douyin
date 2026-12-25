@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="剧潮抖音短剧日榜，查询剧目热度、漫剧占比、排名升降和分段热度。">
   <meta name="theme-color" content="#ffffff">
-  <title>抖音短剧热播榜 · 剧潮</title>
+  <title>抖音爆款短剧日榜 · 剧潮</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css?v=2">
   <script defer src="./art.js?v=2"></script>
@@ -32,14 +32,14 @@
   <main class="wrap">
     <section class="intro">
       <div>
-        <h1>抖音短剧热播榜</h1>
-        <div class="sub"><span data-icon="calendar"></span><span id="date">正在读取榜期</span><i></i><span id="source">短剧工程</span><span id="late" hidden>历史榜期</span></div>
+        <h1>抖音爆款短剧日榜</h1>
+        <div class="sub"><span data-icon="calendar"></span><span id="date">正在读取榜期</span><span id="late" hidden>历史榜期</span></div>
       </div>
       <div class="actions">
-        <button class="btn" id="export" disabled><span data-icon="download"></span>导出明细</button>
-        <a class="btn primary" href="https://www.duanjugongcheng.com/cn/bangdan/douyin" target="_blank" rel="noopener noreferrer">查看原榜<span data-icon="external"></span></a>
+        <button class="btn primary" id="export" aria-label="导出明细" disabled><span data-icon="download"></span>导出明细</button>
       </div>
     </section>
+    <div class="syncLine" id="syncLine" role="status" hidden></div>
     <p class="notice" id="error" role="alert" hidden></p>
     <noscript>请启用 JavaScript 以显示榜单。</noscript>
     <div id="report" hidden>

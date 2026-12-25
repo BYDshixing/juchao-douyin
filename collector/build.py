@@ -140,11 +140,32 @@ def build(local=False):
     print("Digest", brief["date"], "ranked items", len(brief["items"]))
 
 
+def scheduled():
+    """Publish a bounded failure marker without replacing the last valid rows."""
+    try:
+        build()
+    except (source.AdapterError, ValueError, OSError, TypeError, KeyError, AttributeError) as exc:
+        if not DOC.exists():
+            raise
+        old = json.loads(DOC.read_text(encoding="utf-8"))
+        category = getattr(exc, "code", "invalid_data")
+        if category not in ("robots", "network", "rate_limit", "timeout", "http_error"):
+            category = "invalid_data"
+        old["failure"] = dict(reason=category, at=datetime.now(BEIJING).isoformat(timespec="seconds"))
+        replace(DOC, json.dumps(old, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+        print("::warning::Daily source unavailable. Retaining previous edition.", category)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="Use the existing local daily chart")
+    parser.add_argument("--scheduled", action="store_true", help="Record a failed upstream check")
     try:
-        build(parser.parse_args().local)
+        args = parser.parse_args()
+        if args.scheduled:
+            scheduled()
+        else:
+            build(args.local)
     except source.AdapterError as exc:
         raise SystemExit(str(exc)) from None
     except (ValueError, OSError, TypeError, KeyError, AttributeError) as exc:

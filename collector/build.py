@@ -1,4 +1,4 @@
-"""Summarize a single daily chart into a small, public, attribution-ready digest."""
+"""Summarize a single daily chart into a public, attribution-ready digest."""
 import argparse
 from datetime import date, datetime, timezone, timedelta
 import json
@@ -59,9 +59,10 @@ def summarize(chart, checked):
         raise ValueError("Future edition")
     evidence = {e["external_id"]: e for e in
                 json.loads((HERE / "comic_evidence.json").read_text(encoding="utf-8-sig"))}
-    selected = chart["rows"][:30]
-    if len(selected) != 30 or len({r["id"] for r in selected}) != 30:
-        raise ValueError("Expected 30 distinct ranked items")
+    selected = chart["rows"][:50]
+    total = len(selected)
+    if not 30 <= total <= 50 or len({r["id"] for r in selected}) != total:
+        raise ValueError("Expected 30 to 50 distinct ranked items")
     entries = []
     for rank, row in enumerate(selected, start=1):
         title, value, publisher = row["title"], row["heat"], row.get("publisher")
@@ -70,40 +71,36 @@ def summarize(chart, checked):
                 or not row["id"].startswith("djgc:")
                 or not isinstance(title, str) or not 0 < len(title.strip()) <= 512
                 or (value is not None and (type(value) is not int or not 0 <= value < 10**13))
-                or (previous is not None and (type(previous) is not int or not 1 <= previous <= 30))
+                or (previous is not None and (type(previous) is not int or not 1 <= previous <= 100))
                 or (publisher is not None and (not isinstance(publisher, str) or len(publisher) > 100))):
             raise ValueError("Invalid row")
         label = source.comic_format(next(iter(row.get("tags", [])), None))
-        proof = note = None
+        proof = None
         verified = evidence.get(row["id"])
         if (label and verified and verified["title"] == title
                 and verified["publisher"] == publisher):
-            label = "ai_comic"
-            proof, note = verified["url"], verified["note"]
-        elif label == "ai_comic":
-            proof, note = source.SOURCE, "本期日榜的体裁字段明确标注了 AI 漫剧。"
+            proof = verified["url"]
+        # Public report has a single comic category. Preserve evidence only as a reading link.
         entries.append(dict(title=title, rank=rank, heat=value,
                             change=previous - rank if previous is not None else None,
-                            format=label, publisher=publisher, proof=proof, note=note))
+                            format="comic" if label else None, proof=proof))
+    size = 5
     bands = []
-    for start in range(0, 30, 5):
-        band = entries[start:start+5]
+    peak = max((r["heat"] or 0 for r in entries), default=0)
+    for start in range(0, total, size):
+        band = entries[start:start+size]
         heats = [r["heat"] for r in band]
-        bands.append(dict(start=start+1, end=start+5,
-                          avg=round(sum(heats)/5) if None not in heats else None,
+        for r in band:
+            r["relative"] = round(r["heat"] * 100 / peak, 1) if peak and r["heat"] is not None else None
+        bands.append(dict(start=start+1, end=start+len(band),
+                          avg=round(sum(heats)/len(band)) if None not in heats else None,
                           comics=sum(bool(r["format"]) for r in band)))
-    ai = [r for r in entries if r["format"] == "ai_comic"]
-    rising = [r for r in entries if (r["change"] or 0) > 0]
-    falling = [r for r in entries if (r["change"] or 0) < 0]
-    picks = {r["rank"] for r in entries[:3] + ai[:2]}
-    for group in (rising, falling):
-        if group:
-            picks.add(max(group, key=lambda r: abs(r["change"]))["rank"])
     return dict(date=edition.isoformat(), checked=checked.isoformat(timespec="seconds"),
-                total=30, comics=sum(b["comics"] for b in bands), ai=len(ai),
-                up=len(rising), down=len(falling),
+                total=total, comics=sum(b["comics"] for b in bands),
+                up=sum((r["change"] or 0) > 0 for r in entries),
+                down=sum((r["change"] or 0) < 0 for r in entries),
                 comparable=sum(r["change"] is not None for r in entries),
-                bands=bands, items=[r for r in entries if r["rank"] in picks])
+                bands=bands, items=entries)
 
 
 def replace(path, content):
@@ -140,7 +137,7 @@ def build(local=False):
     if old and (brief["date"] < old["date"] or checked < previous):
         raise ValueError("Refusing older edition")
     replace(DOC, json.dumps(brief, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
-    print("Digest", brief["date"], "published examples", len(brief["items"]))
+    print("Digest", brief["date"], "ranked items", len(brief["items"]))
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@
   "checked": "2026-12-25T18:37:41+08:00",
   "total": 30,
   "comics": 16,
-  "ai": 2,
   "up": 1,
   "down": 1,
   "comparable": 2,
@@ -52,9 +51,8 @@
       "heat": 8650000,
       "change": null,
       "format": "comic",
-      "publisher": null,
       "proof": null,
-      "note": null
+      "relative": 100.0
     },
     {
       "title": "七年错付，我不再等了",
@@ -62,9 +60,8 @@
       "heat": 8100000,
       "change": null,
       "format": "comic",
-      "publisher": null,
       "proof": null,
-      "note": null
+      "relative": 93.6
     },
     {
       "title": "自掏腰包，修整空地办车场",
@@ -72,19 +69,107 @@
       "heat": 7820000,
       "change": null,
       "format": "comic",
-      "publisher": null,
       "proof": null,
-      "note": null
+      "relative": 90.4
+    },
+    {
+      "title": "浮华之外，得见真心",
+      "rank": 4,
+      "heat": 7500000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 86.7
+    },
+    {
+      "title": "做兄弟，在心中",
+      "rank": 5,
+      "heat": 7400000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 85.5
+    },
+    {
+      "title": "东北阿姨成了他靠山",
+      "rank": 6,
+      "heat": 7350000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 85.0
+    },
+    {
+      "title": "我救了顾家，他们却丢了我儿子",
+      "rank": 7,
+      "heat": 7120000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 82.3
+    },
+    {
+      "title": "念记老卤",
+      "rank": 8,
+      "heat": 7010000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 81.0
     },
     {
       "title": "七零从村花到翻译官",
       "rank": 9,
       "heat": 6650000,
       "change": null,
-      "format": "ai_comic",
-      "publisher": "沐境灵心",
+      "format": "comic",
       "proof": "https://www.newrank.cn/article/detail/34897",
-      "note": "新榜周报将《七零高干：从村花到翻译官》列为 AI 漫剧。日榜使用短标题，出品方沐境灵心及剧情相符。"
+      "relative": 76.9
+    },
+    {
+      "title": "猪圈倒了，薄荷火了",
+      "rank": 10,
+      "heat": 6510000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 75.3
+    },
+    {
+      "title": "岁岁有了东北好妈妈",
+      "rank": 11,
+      "heat": 6430000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 74.3
+    },
+    {
+      "title": "一屋烟火，两样人心",
+      "rank": 12,
+      "heat": 6410000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 74.1
+    },
+    {
+      "title": "父皇别慌，福星多多来啦",
+      "rank": 13,
+      "heat": 6230000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 72.0
+    },
+    {
+      "title": "同事请客，刷的却是我的卡",
+      "rank": 14,
+      "heat": 6190000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 71.6
     },
     {
       "title": "少年郎不能当状元",
@@ -92,9 +177,8 @@
       "heat": 6160000,
       "change": 1,
       "format": "comic",
-      "publisher": null,
       "proof": null,
-      "note": null
+      "relative": 71.2
     },
     {
       "title": "我隐藏身份，找到了新妈妈",
@@ -102,19 +186,134 @@
       "heat": 6150000,
       "change": -1,
       "format": null,
-      "publisher": null,
       "proof": null,
-      "note": null
+      "relative": 71.1
+    },
+    {
+      "title": "路争",
+      "rank": 17,
+      "heat": 6100000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 70.5
+    },
+    {
+      "title": "15年青春苦守，未婚夫装穷归来",
+      "rank": 18,
+      "heat": 6040000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 69.8
+    },
+    {
+      "title": "督军府大小姐，这枪我不封了",
+      "rank": 19,
+      "heat": 6010000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 69.5
+    },
+    {
+      "title": "一顿饭钱，毁了六千万合同",
+      "rank": 20,
+      "heat": 5940000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 68.7
+    },
+    {
+      "title": "嫌疑人的秘密",
+      "rank": 21,
+      "heat": 5410000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 62.5
+    },
+    {
+      "title": "五十岁隐藏身份，我遇见真爱",
+      "rank": 22,
+      "heat": 5180000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 59.9
+    },
+    {
+      "title": "沈小姐她不干了",
+      "rank": 23,
+      "heat": 4190000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 48.4
     },
     {
       "title": "发配边关，罪妻开荒养出战神",
       "rank": 24,
       "heat": 3370000,
       "change": null,
-      "format": "ai_comic",
-      "publisher": "大多多动画",
+      "format": "comic",
       "proof": "https://sichuan.scol.com.cn/ggxw/202610/83336918.html",
-      "note": "四川在线采访了大多多动画的创作者，报道明确介绍了这部作品的 AI 漫剧制作过程。"
+      "relative": 39.0
+    },
+    {
+      "title": "修仙满级回来后，我儿孙满堂了",
+      "rank": 25,
+      "heat": 2400000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 27.7
+    },
+    {
+      "title": "闪婚后，许小姐她一胎双宝",
+      "rank": 26,
+      "heat": 2350000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 27.2
+    },
+    {
+      "title": "重生之我在短剧里当保姆",
+      "rank": 27,
+      "heat": 1200000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 13.9
+    },
+    {
+      "title": "皮皮家的互怼日常",
+      "rank": 28,
+      "heat": 1120000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 12.9
+    },
+    {
+      "title": "妈妈当保安",
+      "rank": 29,
+      "heat": 890000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 10.3
+    },
+    {
+      "title": "姜还是老的辣",
+      "rank": 30,
+      "heat": 770000,
+      "change": null,
+      "format": null,
+      "proof": null,
+      "relative": 8.9
     }
   ]
 }

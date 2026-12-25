@@ -5,77 +5,104 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="剧潮抖音短剧日榜观察，关注榜首、排名变化与有公开制作依据的 AI 漫剧。">
-  <title>剧潮 · 抖音短剧热播监测</title>
+  <meta name="description" content="剧潮抖音短剧日榜，查询剧目热度、漫剧占比、排名升降和分段热度。">
+  <meta name="theme-color" content="#ffffff">
+  <title>抖音短剧热播榜 · 剧潮</title>
   <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script defer src="./art.js?v=2"></script>
+  <script defer src="./app.js?v=2"></script>
 </head>
 <body>
-  <header><div class="wrap top">
-    <a href="#overview" class="brand"><img src="./mark.svg" alt="" width="34" height="34">剧潮</a>
-    <nav aria-label="选择监测范围">
-      <a href="#overview" aria-current="page">监测总览</a>
-      <a href="#ai-comic">AI 漫剧</a>
-      <a href="#changes">榜单变化</a>
-    </nav>
-    <div class="tools">
-      <button class="plain" id="about"><span data-icon="info"></span>数据说明</button>
-      <button class="btn" id="share"><span data-icon="share"></span>分享</button>
+  <header>
+    <div class="wrap top">
+      <a href="#overview" class="brand" aria-label="剧潮首页"><img src="./mark.svg" alt="" width="34" height="34">剧潮</a>
+      <nav aria-label="查看榜单">
+        <a href="#overview" aria-current="page">热播日榜</a>
+        <a href="#comics">漫剧</a>
+        <a href="#changes">排名变化</a>
+      </nav>
+      <div class="tools">
+        <button class="plain" id="about"><span data-icon="info"></span>数据说明</button>
+        <button class="btn" id="share"><span data-icon="share"></span>分享</button>
+      </div>
     </div>
-  </div></header>
+    <div id="progress" aria-hidden="true"></div>
+  </header>
   <main class="wrap">
-    <div class="intro">
+    <section class="intro">
       <div>
-        <h1>抖音短剧热播监测 <span class="tag">TOP 30</span></h1>
-        <div class="sub"><span data-icon="calendar"></span><span id="date">正在读取榜期</span><i></i>来源 · 短剧工程 <span id="late" hidden>非最新榜期</span></div>
+        <h1>抖音短剧热播榜</h1>
+        <div class="sub"><span data-icon="calendar"></span><span id="date">正在读取榜期</span><i></i><span id="source">短剧工程</span><span id="late" hidden>历史榜期</span></div>
       </div>
       <div class="actions">
         <button class="btn" id="export" disabled><span data-icon="download"></span>导出明细</button>
-        <a class="btn primary" href="https://www.duanjugongcheng.com/cn/bangdan/douyin" target="_blank" rel="noopener noreferrer">查看来源榜单<span data-icon="external"></span></a>
+        <a class="btn primary" href="https://www.duanjugongcheng.com/cn/bangdan/douyin" target="_blank" rel="noopener noreferrer">查看原榜<span data-icon="external"></span></a>
       </div>
-    </div>
+    </section>
     <p class="notice" id="error" role="alert" hidden></p>
     <noscript>请启用 JavaScript 以显示榜单。</noscript>
     <div id="report" hidden>
-      <section id="stats" aria-label="本期日榜概况"></section>
+      <section id="posters" aria-label="本期前三名"></section>
+      <div id="pager" aria-label="切换前三名"></div>
       <div class="layout">
-        <section class="panel focus">
+        <section class="panel focus" id="ranking">
           <div class="head">
-            <h2 id="topic">重点剧目</h2>
+            <h2 id="topic">热播榜单</h2>
             <span class="pill" id="count" aria-live="polite"></span>
-            <label class="search"><span data-icon="search"></span><input type="search" id="query" aria-label="搜索当前范围剧名" placeholder="搜索剧名" maxlength="100"></label>
+            <label class="search"><span data-icon="search"></span><input type="search" id="query" aria-label="搜索当前榜单剧名" placeholder="搜索剧名" maxlength="100"></label>
           </div>
-          <p class="introText" id="scope"></p>
+          <div class="filters">
+            <div id="filters" role="group" aria-label="筛选名次">
+              <button data-range="50" aria-pressed="true">全部</button>
+              <button data-range="3" aria-pressed="false">前 3 名</button>
+              <button data-range="10" aria-pressed="false">前 10 名</button>
+              <button data-range="30" aria-pressed="false">前 30 名</button>
+            </div>
+            <select id="order" aria-label="排序方式">
+              <option value="rank:1">排名从前到后</option>
+              <option value="rank:-1">排名从后到前</option>
+              <option value="heat:-1">热度值最高</option>
+              <option value="heat:1">热度值最低</option>
+              <option value="change:-1">升幅最大</option>
+              <option value="change:1">降幅最大</option>
+            </select>
+          </div>
+          <p id="scope"></p>
           <div class="table" role="region" tabindex="0" aria-labelledby="topic">
             <table>
               <thead><tr>
-                <th scope="col" id="sortRank" aria-sort="ascending"><button data-sort="rank">排名<span data-icon="arrow"></span></button></th>
-                <th scope="col">剧目</th>
-                <th scope="col" id="sortHeat"><button data-sort="heat">热度值<span data-icon="arrow"></span></button></th>
-                <th scope="col" id="sortChange"><button data-sort="change">排名变化<span data-icon="arrow"></span></button></th>
+                <th scope="col" aria-sort="ascending"><button data-sort="rank">排名<span data-icon="arrow"></span></button></th>
+                <th scope="col">短剧名称</th>
+                <th scope="col"><button data-sort="heat">热度值<span data-icon="arrow"></span></button></th>
+                <th scope="col"><button data-sort="change">排名变化<span data-icon="arrow"></span></button></th>
                 <th scope="col"><span class="sr">查看详情</span></th>
               </tr></thead>
               <tbody id="rows"></tbody>
             </table>
-            <div id="empty" hidden><p></p><button class="btn" id="reset">返回总览</button></div>
+            <div id="empty" hidden><p></p><button class="btn" id="reset">重置筛选</button></div>
           </div>
-          <div class="legend"><span data-icon="info"></span>热度值不等于播放量。缺少上期名次时，排名变化显示为“—”。</div>
+          <div class="pages"><span id="pageText"></span><div id="pages"></div></div>
         </section>
         <aside>
-          <section class="panel chart">
-            <div class="head"><h2>热度分布</h2><span class="hint">每 5 部一组</span></div>
-            <p class="introText">按原榜名次分组，比较平均热度值</p>
-            <div id="bars"></div>
+          <section class="panel snapshot reveal">
+            <div class="head"><h2>全榜概览</h2><span class="hint" id="edition"></span></div>
+            <div id="stats"></div>
+            <div class="splits" id="splits"></div>
           </section>
-          <section class="panel mix">
-            <div class="head"><h2>漫剧占比</h2><span class="hint">日榜前 30 名</span></div>
+          <section class="panel chart reveal">
+            <div class="head"><h2>热度分布</h2><span class="hint">分段平均热度值</span></div>
+            <div id="bars"></div>
+            <p class="footnote" id="compare"></p>
+          </section>
+          <section class="panel mix reveal">
+            <div class="head"><h2>漫剧占比</h2><span class="hint">按来源标注统计</span></div>
             <div class="chartBody"><div id="donut"></div><div id="breakdown"></div></div>
-            <a class="next" href="#ai-comic">查看 AI 漫剧核实依据<span data-icon="next"></span></a>
+            <a class="next" href="#comics">查看全部漫剧<span data-icon="next"></span></a>
           </section>
         </aside>
       </div>
-      <footer><span id="checked"></span><span id="policy">每日检查 · 第三方榜单，非抖音官方统计</span></footer>
+      <footer><div><span id="checked"></span><span id="policy">第三方日榜 · 非抖音官方统计</span></div><button class="plain" id="top">返回顶部<span data-icon="arrow"></span></button></footer>
     </div>
   </main>
   <dialog aria-labelledby="dialogTitle" id="detail" closedby="any">

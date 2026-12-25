@@ -28,6 +28,7 @@ jobs:
         run: |
           python3 -B -m unittest discover -s collector
           node --check docs/app.js
+          node --check docs/art.js
       - uses: actions/cache/restore@v5
         if: github.event_name != 'push'
         with:
@@ -55,7 +56,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p public
-          cp docs/index.html docs/style.css docs/mark.svg docs/app.js docs/brief.json public/
+          cp docs/index.html docs/style.css docs/mark.svg docs/app.js docs/art.js docs/brief.json public/
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: public

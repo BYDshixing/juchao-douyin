@@ -8,9 +8,7 @@ const svg = {
   download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   close:'M5 5l14 14M19 5 5 19',next:'M9 5l7 7-7 7',arrow:'M12 20V4m-6 6 6-6 6 6',
-  movie:'M3 5h18v15H3zM3 10h18M7 5l3 5m3-5 3 5m-5 3 3 2-3 2z',
   fire:'M13 2c.7 5-4 6-2 10 2-1 3-3 4-5 9 7 4 15-3 15C4 22 1 14 6 9c0 1 1 2 1 2s0-6 6-9Z',
-  ai:'M5 3h11l4 4v13H5zM5 15l5-5 10 10M14 4v5h6M2 7v15h14',
   trend:'M3 4v16h18M7 15l5-5 3 3 6-7m-5 0h5v5'
 };
 function icon(key){
@@ -23,120 +21,186 @@ const esc=v=>String(v).replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pct=(x,y)=>(100*x/y).toFixed(1)+'%';
 const num=Number.isFinite;
 const wan=n=>num(n)?Number((n/10000).toFixed(2)).toLocaleString('zh-CN')+'万':'—';
-const isAI=r=>r.format==='ai_comic';
-const label=r=>isAI(r)?'AI 漫剧':r.format==='comic'?'漫剧':'未标注体裁';
-const palette=[['#384876','#99a9d9'],['#934637','#e6a284'],['#31665a','#83b4aa'],['#695397','#cca1dc'],['#9f6132','#efbf73'],['#2b526c','#88c2d0'],['#703b4f','#d89494']];
-let data, shown=[], sort='rank', direction=1;
+const label=r=>r.format==='comic'?'漫剧':'未标注体裁';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const behavior=()=>reduce.matches?'instant':'smooth';
+const mode=()=>['#comics','#changes'].includes(location.hash)?location.hash:'#overview';
+const size=10;
+let data,shown=[],sort='rank',direction=1,limit=50,page=1,loading=false,selected=null;
 function link(url, text){
   if(!/^https:\/\/(www\.newrank\.cn|sichuan\.scol\.com\.cn|www\.duanjugongcheng\.com)\//.test(url))return '';
   return '<a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+text+icon('external')+'</a>';
 }
-function displaySummary(d){
-  $('date').textContent='榜期 '+d.date;
-  const checked=new Date(d.checked);
-  $('checked').textContent='最近采集 '+checked.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';
-  const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-  $('late').hidden=d.date>=today;
-  $('late').textContent='历史榜期';
+function poster(r){
+  return '<button class="poster" data-open="'+r.rank+'" style="--image:var(--art'+r.rank+')">'+
+    '<span class="scene"></span><span class="pos"><em>0'+r.rank+'</em></span>'+
+    '<span class="caption"><b>'+esc(r.title)+'</b><span>'+icon('fire')+'热度值 '+wan(r.heat)+'</span></span>'+
+    '<span class="open">'+icon('next')+'</span></button>';
+}
+function updateDate(d){
+  $('date').textContent=d.date.replace(/-/g,'.')+'　周'+'日一二三四五六'[new Date(d.date+'T12:00:00Z').getUTCDay()];
+  $('checked').textContent='采集于 '+new Date(d.checked).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';
+  $('late').hidden=d.date>=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+  $('edition').textContent=d.date.replace(/-/g,'.');
+  $('source').textContent='来源 · 短剧工程';
   if(isFile){
-    $('policy').textContent='离线快照 · 第三方榜单，非抖音官方统计';
+    $('policy').textContent='离线快照 · 第三方日榜';
     $('share').hidden=true;
   }
-  const champion=d.items.find(r=>r.rank===1);
-  const stats=[
-    ['movie','','日榜监测',d.total,'部','前 3 名 · 漫剧 · 排名变化',''],
-    ['fire','orange','榜首热度值',wan(champion.heat).replace('万',''),num(champion.heat)?'万':'',esc(champion.title),''],
-    ['ai','violet','已核实 AI 漫剧',d.ai,'部','漫剧共 '+d.comics+' 部','#ai-comic'],
-    ['trend','green','排名升降',d.up+d.down,'部','<span class="up">↑ '+d.up+' 上升</span>　<span class="down">↓ '+d.down+' 下降</span>','#changes']
-  ];
-  $('stats').innerHTML=stats.map(([ic,cls,name,val,unit,sub,url])=>{
-    const tag=url?'a':'div';
-    return '<'+tag+(url?' href="'+url+'"':'')+' class="metric"><div class="ico '+cls+'">'+icon(ic)+'</div><div class="content"><div class="desc">'+name+
-      '</div><div class="value">'+val+'<small>'+unit+'</small></div><div class="small">'+sub+'</div></div>'+
-      (url?'<span class="chev">'+icon('next')+'</span>':'')+'</'+tag+'>';
-  }).join('');
+}
+function displaySummary(d){
+  updateDate(d);
+  $('posters').innerHTML=d.items.slice(0,3).map(poster).join('');
+  $('pager').innerHTML=[1,2,3].map(i=>'<button aria-label="查看第 '+i+' 名" aria-pressed="'+(i===1)+'"></button>').join('');
+  $('stats').innerHTML=[['上榜剧目',d.total,'#overview'],['漫剧',d.comics,'#comics'],['排名升降',d.up+d.down,'#changes']].map(([k,v,href])=>
+    '<a href="'+href+'"><span>'+k+'</span><strong>'+v+'</strong><small>部</small></a>').join('');
+  $('splits').innerHTML='<span class="up">↑ 上升 '+d.up+'</span><span class="down">↓ 下降 '+d.down+'</span><span>缺上期名次 '+(d.total-d.comparable)+'</span>';
   const peak=Math.max(1,...d.bands.map(b=>b.avg||0));
   $('bars').innerHTML=d.bands.map(b=>'<div class="figure"><span>'+b.start+'–'+b.end+' 名</span><div class="track"><i style="width:'+pct(b.avg||0,peak)+'"></i></div><b>'+wan(b.avg)+'</b></div>').join('');
-  const ring=$('donut');
-  ring.style.setProperty('--ai',pct(d.ai,d.total));
-  ring.style.setProperty('--comics',pct(d.comics,d.total));
-  ring.innerHTML='<div><b>'+pct(d.comics,d.total)+'</b>漫剧占比</div>';
-  $('breakdown').innerHTML=[['AI 漫剧',d.ai],['其余漫剧',d.comics-d.ai],['其他或未标注',d.total-d.comics]].map(([name,count])=>'<p><i></i>'+name+'<b>'+count+' 部</b></p>').join('');
+  const top=d.bands[0],end=d.bands.at(-1);
+  $('compare').textContent=top.avg&&end.avg&&end.end-end.start===4&&top.avg>end.avg?
+    '前 5 名的平均热度值为本期末 5 名的 '+(top.avg/end.avg).toFixed(1)+' 倍。':'按原榜每 5 名分组，热度值缺失的组留空。';
+  $('donut').style.setProperty('--comics',pct(d.comics,d.total));
+  $('donut').innerHTML='<div><b>'+pct(d.comics,d.total)+'</b>漫剧占比</div>';
+  $('breakdown').innerHTML=[['漫剧',d.comics],['其他或未标注',d.total-d.comics]].map(([name,count])=>'<p><i></i>'+name+'<b>'+count+' 部</b></p>').join('');
 }
 function movement(change){
   if(!num(change))return '—';
   return change?'<span class="'+(change>0?'up':'down')+'">'+(change>0?'↑ ':'↓ ')+Math.abs(change)+'</span>':'持平';
 }
+function titles(r){
+  return '<button class="drama" data-open="'+r.rank+'"><span><b>'+esc(r.title)+'</b>'+
+         (r.format?'<small>漫剧</small>':'')+'</span></button>';
+}
+function artFor(r){
+  if(r.rank<4)return r.rank;
+  if(r.title==='七零从村花到翻译官')return 4;
+  if(r.title==='发配边关，罪妻开荒养出战神')return 5;
+  return null;
+}
 function render(){
   if(!data)return;
-  const mode=['#ai-comic','#changes'].includes(location.hash)?location.hash:'#overview';
-  document.querySelectorAll('nav a').forEach(el=>el.hash===mode?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
-  const ai=mode==='#ai-comic', moves=mode==='#changes';
-  $('topic').textContent=ai?'AI 漫剧':moves?'榜单变化':'重点剧目';
-  $('scope').textContent=ai?'列出有明确依据的代表作，点击剧名查看原文与出品方。':moves?
-    '共 '+data.comparable+' 部可对比，列出升降幅度最大的代表作。':'精选前三名、已核实的 AI 漫剧和升降代表作，沿用原榜名次。';
+  const current=mode(),comics=current==='#comics',changes=current==='#changes',home=!changes&&!comics;
+  document.querySelectorAll('nav a').forEach(el=>el.hash===current?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
+  $('posters').hidden=$('pager').hidden=!home;
+  document.querySelector('main h1').textContent=comics?'抖音漫剧热播榜':changes?'抖音短剧排名变化':'抖音短剧热播榜';
+  $('topic').textContent=comics?'在榜漫剧':changes?'名次升降':'热播榜单';
   const keyword=$('query').value.trim().toLowerCase();
-  shown=data.items.filter(r=>(ai?isAI(r):moves?!!r.change:true)&&r.title.toLowerCase().includes(keyword));
+  shown=data.items.filter(r=>r.rank<=limit&&(comics?!!r.format:changes?!!r.change:true)&&r.title.toLowerCase().includes(keyword));
   shown.sort((a,b)=>num(a[sort])&&num(b[sort])?(a[sort]-b[sort])*direction||a.rank-b.rank:Number(num(b[sort]))-Number(num(a[sort])));
   document.querySelectorAll('[data-sort]').forEach(el=>{
     const th=el.closest('th');
     if(el.dataset.sort===sort)th.setAttribute('aria-sort',direction===1?'ascending':'descending');
     else th.removeAttribute('aria-sort');
   });
+  $('order').value=sort+':'+direction;
+  document.querySelectorAll('[data-range]').forEach(el=>{
+    const n=+el.dataset.range;
+    el.hidden=n!==50&&n>=data.total;
+    el.setAttribute('aria-pressed',String(n===limit));
+  });
+  $('scope').textContent=comics?'仅显示有漫剧标注的作品，保留在抖音原榜的名次。':changes?
+    '本期 '+data.comparable+' 部有上期名次，仅列出有升降的作品。':
+    (data.total<50?'监测前 50 名，本期来源公布 '+data.total+' 部。':'本期收录前 50 名。')+'热度值不等于播放量。';
   $('count').textContent=shown.length+' 部';
-  const peak=Math.max(...data.items.map(r=>r.heat||0),1);
-  $('rows').innerHTML=shown.map(r=>{
-    const [a,b]=palette[data.items.indexOf(r)%palette.length];
-    return '<tr><td><span class="rank r'+r.rank+'">'+r.rank+'</span></td>'+
-      '<th scope="row"><button class="drama" data-open="'+r.rank+'"><span aria-hidden="true" class="art" style="--a:'+a+';--b:'+b+'">'+esc(Array.from(r.title)[0])+'</span>'+
-      '<span><b>'+esc(r.title)+'</b><small class="'+(isAI(r)?'ai':'')+'">'+label(r)+'</small></span></button></th>'+
-      '<td data-label="热度值" class="heat">'+wan(r.heat)+(num(r.heat)?'<div class="bar"><i style="width:'+pct(r.heat,peak)+'"></i></div>':'')+'</td>'+
-      '<td data-label="变化" class="movement">'+movement(r.change)+'</td>'+
-      '<td><button class="details" data-open="'+r.rank+'" aria-label="查看第 '+r.rank+' 名详情">'+icon('next')+'</button></td></tr>';
-  }).join('');
+  $('export').title='导出当前筛选范围的 '+shown.length+' 部';
+  const totalPages=Math.max(1,Math.ceil(shown.length/size));
+  page=Math.min(page,totalPages);
+  const start=(page-1)*size;
+  $('rows').innerHTML=shown.slice(start,start+size).map(r=>
+    '<tr><td><span class="rank r'+r.rank+'">'+r.rank+'</span></td><th scope="row">'+titles(r)+'</th>'+
+    '<td data-label="热度值" class="heat">'+wan(r.heat)+(num(r.relative)?'<div class="bar"><i style="width:'+r.relative+'%"></i></div>':'')+'</td>'+
+    '<td data-label="变化" class="movement">'+movement(r.change)+'</td>'+
+    '<td><button class="details" data-open="'+r.rank+'" aria-label="查看第 '+r.rank+' 名详情">'+icon('next')+'</button></td></tr>').join('');
+  $('pageText').textContent='显示 '+(start+1)+'–'+Math.min(page*size,shown.length)+' 部，共 '+shown.length+' 部';
+  $('pages').parentElement.hidden=!shown.length;
+  const controls=Array.from({length:totalPages},(_,i)=>i+1);
+  $('pages').innerHTML=totalPages===1?'':controls.map(n=>'<button data-page="'+n+'" aria-label="第 '+n+' 页" '+(page===n?'aria-current="page"':'')+'>'+n+'</button>').join('');
   $('empty').hidden=shown.length>0;
-  $('empty').querySelector('p').textContent=keyword?'没有匹配的剧名':ai?'本期暂无可核实的 AI 漫剧':'本期暂无有据可查的排名升降';
+  $('empty').querySelector('p').textContent=keyword||limit<50?'当前范围没有匹配的剧目':comics?'本期没有来源明确标注的漫剧':'本期暂无可对比的排名升降';
   $('export').disabled=!shown.length;
+  visibleHeader();
 }
 function show(title,html){
   $('dialogTitle').textContent=title;
   $('body').innerHTML=html;
   $('detail').showModal();
 }
-$('rows').onclick=e=>{
-  const trigger=e.target.closest('[data-open]');
-  if(!trigger)return;
-  const r=data.items.find(item=>item.rank===Number(trigger.dataset.open));
-  const note=r.note||(r.format==='comic'?'来源仅标注漫剧，制作方式尚未核实。':'本期没有明确的漫剧体裁标注。');
-  show(r.title,'<p><strong>'+esc(data.date)+'　日榜第 '+r.rank+' 名</strong></p>'+
-    '<p>热度值　'+wan(r.heat)+'　　 排名变化　'+movement(r.change)+'</p>'+
-    '<p>体裁　'+label(r)+(r.publisher?'<br>出品方　'+esc(r.publisher):'')+'</p><p>'+esc(note)+'</p>'+
-    '<p>来源未提供这部剧的播放量。</p>'+link(r.proof,'查看核实原文')+link(board,'查看来源日榜'));
-};
+function details(r){
+  selected=r;
+  const group=data.bands.find(b=>b.start<=r.rank&&b.end>=r.rank);
+  const art=artFor(r);
+  show(r.title,(art?'<div class="detailArt" style="--image:var(--art'+art+')" aria-hidden="true"></div>':'')+'<p><strong>'+esc(data.date)+'　抖音热播榜第 '+r.rank+' 名</strong>'+(r.format?'　漫剧':'')+'</p>'+
+    '<p>热度值　'+wan(r.heat)+'　　排名变化　'+movement(r.change)+'</p>'+
+    '<p>同组（第 '+group.start+'–'+group.end+' 名）平均热度值为 '+wan(group.avg)+'。'+
+    (num(r.relative)?'本剧热度值相当于本期最高值的 '+r.relative+'%。':'')+'</p>'+
+    '<p>来源未提供播放量。'+(!num(r.change)?'缺少上期名次，无法判断涨跌。':'上期第 '+(r.rank+r.change)+' 名。')+'</p>'+
+    link(r.proof,'相关报道')+link(board,'查看原榜')+(isFile?'':'<button id="shareTitle" class="plain">分享本剧'+icon('share')+'</button>'));
+}
+$('detail').addEventListener('close',()=>{selected=null});
 $('about').onclick=()=>show('数据说明',
-  '<p><strong>监测范围</strong><br>统计短剧工程抖音日榜前 30 名。公开页列出前三名、两部以内的 AI 漫剧代表作，以及上升和下降幅度最大的作品。同一剧目只列一次。</p>'+
-  '<p><strong>指标口径</strong><br>热度值沿用来源单位，分组图为每五部作品的平均值。来源缺少热度时该组留空。仅对有上期排名的剧目计算升降。</p>'+
-  '<p><strong>AI 漫剧</strong><br>须有明确标签或能核对作品和出品方的公开证据。其余漫剧的制作方式待核实。首字图为占位图。</p>'+
-  '<p><strong>更新方式</strong><br>'+(isFile?'当前文件保留生成时的榜期。':'每天检查一次日榜，来源异常时保留最近成功的榜期。')+'来源链接指向最新公布的榜单，可能和此处榜期不同。</p>'+
+  '<p><strong>抖音热播日榜</strong><br>来源为短剧工程的抖音平台榜，最多收录前 50 名。本期实际公布 '+(data?.total||'—')+' 部。不同平台、日期和榜单分别统计。</p>'+
+  '<p><strong>热度和升降</strong><br>热度值按来源的万为单位显示。横条表示相对本期最高热度的比例。升降只比较有依据的上期名次，缺少对照时显示“—”。</p>'+
+  '<p><strong>漫剧</strong><br>来源明确标注的各类漫剧合并统计。未标注的作品不推断体裁。榜首配图为原创插画，与官方剧照无关。</p>'+
+  '<p><strong>榜期</strong><br>'+(isFile?'此文件为离线快照，保留生成时的榜期。':'每天检查一次。同步失败时保留上一次成功的榜期。')+'原榜链接会打开来源最新一期。导出包含筛选后的全部页。</p>'+
   link(board,'短剧工程日榜')+link('https://www.duanjugongcheng.com/cn/data-disclaimer','来源声明'));
-$('query').oninput=render;
+function reset(){
+  $('query').value='';
+  page=1;sort='rank';direction=1;limit=50;
+  render();
+}
+function toTop(){window.scrollTo({top:0,behavior:behavior()})}
+function toRanking(){ $('ranking').scrollIntoView({block:'start',behavior:behavior()}) }
+function route(){
+  if(['#ai-comic','#other-comic'].includes(location.hash))history.replaceState(null,'','#comics');
+  reset();toTop();
+}
+$('query').oninput=()=>{page=1;render()};
 document.querySelectorAll('[data-sort]').forEach(el=>el.onclick=()=>{
   const key=el.dataset.sort;
   direction=sort===key?-direction:key==='rank'?1:-1;
-  sort=key;
-  render();
+  sort=key;page=1;render();
 });
-function reset(){
-  $('query').value='';
-  sort='rank';direction=1;
-  render();
-}
-window.addEventListener('hashchange',reset);
-document.querySelectorAll('a[href^="#"]').forEach(el=>el.addEventListener('click',()=>{if(!location.hash||el.hash===location.hash)reset()}));
-$('reset').onclick=()=>{location.hash='overview';reset()};
+$('order').onchange=()=>{
+  const [key,dir]=$('order').value.split(':');
+  sort=key;direction=+dir;page=1;render();
+};
+$('filters').onclick=e=>{
+  const b=e.target.closest('[data-range]');
+  if(b){limit=+b.dataset.range;page=1;render()}
+};
+$('pages').onclick=e=>{
+  const b=e.target.closest('[data-page]');
+  if(!b||page===+b.dataset.page)return;
+  page=+b.dataset.page;render();toRanking();
+  $('rows').querySelector('button')?.focus({preventScroll:true});
+};
+$('reset').onclick=()=>{if(!$('query').value&&limit===50)location.hash='overview';else reset()};
+$('top').onclick=toTop;
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const entry=e.target.closest('[data-open]')||e.target.closest('#rows tr')?.querySelector('.drama');
+  if(entry)details(data.items.find(r=>r.rank===+entry.dataset.open));
+  const a=e.target.closest('a[href^="#"]');
+  if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey){e.preventDefault();route()}
+  if(e.target.closest('#shareTitle'))share(selected);
+});
+$('pager').onclick=e=>{
+  const btn=e.target.closest('button');
+  if(btn){
+    const n=[...$('pager').children].indexOf(btn);
+    $('posters').children[n].scrollIntoView({block:'nearest',inline:'start',behavior:behavior()});
+  }
+};
+$('posters').addEventListener('scroll',()=>{
+  const w=$('posters').firstElementChild?.offsetWidth||1;
+  const box=$('posters');
+  const n=box.scrollLeft+box.clientWidth>=box.scrollWidth-2?2:Math.round(box.scrollLeft/(w+12));
+  Array.from($('pager').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+},{passive:true});
 $('export').onclick=()=>{
-  const rows=[['榜期','排名','剧名','热度值','排名变化','体裁','出品方','核实来源','数据来源'],
-    ...shown.map(r=>[data.date,r.rank,r.title,r.heat,r.change,label(r),r.publisher,r.proof,board])];
+  const rows=[['榜期','排名','剧名','热度值','相对本期最高热度(%)','排名变化','体裁','数据来源'],
+    ...shown.map(r=>[data.date,r.rank,r.title,r.heat,r.relative,r.change,label(r),board])];
   const csv=rows.map(row=>row.map(val=>{
     let s=String(val??'');
     if(typeof val==='string'&&/^\s*[=+@\-]/.test(s))s="'"+s;
@@ -147,41 +211,102 @@ $('export').onclick=()=>{
   a.download='剧潮-'+$('topic').textContent+'-'+data.date+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 };
-$('share').onclick=async()=>{
+let dismiss;
+function notice(message){
+  const msg=document.querySelector('.toast');
+  if($('detail').open)$('detail').appendChild(msg);else document.body.appendChild(msg);
+  msg.textContent=message;msg.hidden=false;
+  clearTimeout(dismiss);dismiss=setTimeout(()=>msg.hidden=true,2400);
+}
+async function share(row){
+  const address=new URL(location.href);
+  address.search='';address.hash=mode();
+  if(row&&data){
+    address.searchParams.set('day',data.date);address.searchParams.set('rank',row.rank);
+    address.searchParams.set('name',row.title);
+  }
   try{
     if(navigator.share&&matchMedia('(pointer:coarse)').matches){
-      await navigator.share({url:location.href,title:document.title});
+      await navigator.share({url:address.href,title:row?.title||document.title});
       return;
     }
-    await navigator.clipboard.writeText(location.href);
-    const msg=document.querySelector('.toast');
-    msg.textContent='当前页面链接已复制';msg.hidden=false;
-    setTimeout(()=>msg.hidden=true,2500);
+    await navigator.clipboard.writeText(address.href);
+    notice(row?'本剧链接已复制':'页面链接已复制');
   }catch(error){
     if(error.name==='AbortError')return;
-    show('复制链接','<input readonly aria-label="页面链接" value="'+esc(location.href)+'">');
+    const input='<input readonly aria-label="复制链接" value="'+esc(address.href)+'">';
+    if($('detail').open){
+      $('body').querySelector('input')?.remove();
+      $('body').insertAdjacentHTML('beforeend',input);
+    }else show('复制链接',input);
     $('body').querySelector('input').select();
   }
-};
+}
+$('share').onclick=()=>share();
+function openShared(){
+  const url=new URL(location.href),q=url.searchParams;
+  if(!q.has('rank'))return;
+  const found=data.items.find(r=>r.rank===+q.get('rank')&&r.title===q.get('name')&&data.date===q.get('day'));
+  if(found)details(found);else notice('分享的榜期或剧目已变更，现展示最新日榜');
+  history.replaceState(null,'',url.pathname+url.hash);
+}
+const nativeScroll=CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+let queued=false;
+function visibleHeader(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(()=>{
+    queued=false;
+    const offset=window.scrollY;
+    document.querySelector('header').classList.toggle('pinned',offset>6);
+    if(!nativeScroll&&!reduce.matches){
+      const room=document.documentElement.scrollHeight-innerHeight;
+      $('progress').style.transform='scaleX('+Math.min(1,Math.max(0,offset/Math.max(1,room)))+')';
+    }
+  });
+}
+window.addEventListener('scroll',visibleHeader,{passive:true});
+function initMotion(){
+  if(reduce.matches||nativeScroll||!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      entry.target.classList.add('arrived');io.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('.reveal,.focus,.pages,footer').forEach(el=>io.observe(el));
+}
+function valid(d){
+  const integer=Number.isInteger;
+  return integer(d.total)&&d.total>=30&&d.total<=50&&d.items.length===d.total&&
+    d.bands.length===Math.ceil(d.total/5)&&/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&num(Date.parse(d.checked))&&
+    ['comics','up','down','comparable'].every(k=>integer(d[k])&&d[k]>=0&&d[k]<=d.total)&&
+    d.bands.every((b,i)=>b.start===i*5+1&&b.end===Math.min(i*5+5,d.total)&&(b.avg===null||num(b.avg)))&&
+    d.items.every((r,i)=>r.rank===i+1&&typeof r.title==='string'&&r.title.trim()&&
+      (r.heat===null||num(r.heat))&&(r.change===null||integer(r.change))&&
+      (r.relative===null||num(r.relative)&&r.relative>=0&&r.relative<=100)&&[null,'comic'].includes(r.format))&&
+    d.comics===d.items.filter(r=>r.format==='comic').length;
+}
 async function load(){
+  if(loading||$('detail').open)return;
+  loading=true;
   try{
     const offline=$('brief');
-    const response=offline?null:await fetch('./brief.json',{cache:'no-cache'});
+    const response=offline?null:await fetch('./brief.json',{cache:'no-cache',signal:AbortSignal.timeout?.(18000)});
     if(!offline&&!response.ok)throw Error();
     const next=offline?JSON.parse(offline.textContent):await response.json();
-    if(next.total!==30||next.bands.length!==6||!next.items.length||next.items.length>7||
-        !next.items.some(r=>r.rank===1)||!/^\d{4}-\d{2}-\d{2}$/.test(next.date)||
-        !['total','ai','comics','up','down','comparable'].every(key=>Number.isInteger(next[key]))||
-        next.bands.some(b=>![b.start,b.end].every(Number.isInteger))||
-        next.items.some(r=>!Number.isInteger(r.rank)||typeof r.title!=='string'))throw Error();
-    data=next;
-    displaySummary(data);render();
-    $('error').hidden=true;$('report').hidden=false;
+    if(!valid(next)||data&&(next.date<data.date||Date.parse(next.checked)<Date.parse(data.checked)))throw Error();
+    $('error').hidden=true;
+    if(data&&JSON.stringify(next)===JSON.stringify(data)){updateDate(data);return}
+    if($('detail').open)return;
+    const first=!data;
+    data=next;displaySummary(data);
+    $('report').hidden=false;
+    if(first){route();initMotion();openShared()}else{if(limit===30&&data.total<=30)limit=50;render()}
   }catch{
     $('error').hidden=false;
-    $('error').textContent=data?'刷新失败，保留最近成功的日榜。':'日榜加载失败，请稍后刷新或查看来源榜单。';
+    $('error').textContent=data?'刷新失败，保留最近成功的日榜。':'日榜加载失败，请刷新或查看原榜。';
     if(!data)$('date').textContent='榜期待确认';
-  }
+  }finally{loading=false}
 }
 load();
-if(!isFile)setInterval(()=>{if(!document.hidden&&!$('detail').open)load()},60000);
+if(!isFile)setInterval(()=>{if(!document.hidden)load()},60000);

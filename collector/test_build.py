@@ -38,16 +38,33 @@ class Response(io.BytesIO):
 
 
 class DigestTests(TestCase):
-    def test_selected_examples_and_aggregation(self):
+    def test_single_comic_category_and_aggregation(self):
         data = build.summarize(fixture(), CHECKED)
-        self.assertEqual([data[k] for k in ("total", "comics", "ai", "up", "down", "comparable")],
-                         [30, 16, 2, 1, 1, 2])
+        self.assertEqual([data[k] for k in ("total", "comics", "up", "down", "comparable")],
+                         [30, 16, 1, 1, 2])
         self.assertEqual(len(data["bands"]), 6)
         self.assertEqual(data["bands"][0]["avg"], 280000)
-        self.assertEqual([r["rank"] for r in data["items"]], [1, 2, 3, 6, 8, 9, 11])
-        self.assertEqual([r["change"] for r in data["items"]], [None, None, None, 4, None, -6, None])
-        for forbidden in ("作品29", "not for publication", "djgc:test"):
+        self.assertEqual([r["rank"] for r in data["items"]], list(range(1, 31)))
+        self.assertEqual([r["change"] for r in data["items"] if r["change"]], [4, -6])
+        self.assertEqual(data["items"][7]["format"], "comic")
+        self.assertEqual(data["items"][0]["relative"], 100)
+        for forbidden in ("ai_comic", "private_note", "not for publication", "djgc:test"):
             self.assertNotIn(forbidden, json.dumps(data, ensure_ascii=False))
+
+    def test_partial_last_band_and_top_50(self):
+        for n in (31, 41, 49, 50, 51, 100):
+            test = fixture()
+            for rank in range(31, n+1):
+                test["rows"].append(dict(id=f"djgc:item-{rank}", rank=rank,
+                                         title=f"剧名{rank}", heat=123, tags=["ai_comic"]))
+            test["rows"][30]["previous_rank"] = 100
+            data = build.summarize(test, CHECKED)
+            self.assertEqual(data["total"], min(n, 50))
+            self.assertEqual(data["items"][-1]["rank"], min(n, 50))
+            self.assertEqual(data["items"][30]["change"], 69)
+            self.assertEqual(data["bands"][-1]["end"], min(n, 50))
+            self.assertEqual(data["bands"][-1]["avg"], 123)
+            self.assertEqual(data["comics"], 16 + min(20, n-30))
 
     def test_disallowed_or_incomplete_data(self):
         for source_rows in (fixture()["rows"][:-1], fixture()["rows"][0:1] * 30):

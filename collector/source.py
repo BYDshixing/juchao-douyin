@@ -120,12 +120,12 @@ class _Chart(HTMLParser):
                     "tags": [genre] if genre not in ("", "—", "未分类") else [], "heat": value,
                 }
                 # A dash has no defined direction. Only a full arrow and a positive
-                # distance give a prior position in the monitored top 30.
+                # distance give a prior position in the monitored top 100.
                 arrow = re.fullmatch(r"([↑↓])\s*([1-9][0-9]?)", change)
-                if arrow and entry["rank"] <= 30:
+                if arrow and entry["rank"] <= 100:
                     delta = int(arrow[2]) if arrow[1] == "↑" else -int(arrow[2])
                     prior = entry["rank"] + delta
-                    if 1 <= prior <= 30:
+                    if 1 <= prior <= 100:
                         entry["previous_rank"] = prior
                 if self.with_publisher and publisher not in ("", "—", "--") and len(publisher) <= 100:
                     entry["publisher"] = publisher

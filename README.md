@@ -1,10 +1,12 @@
 # 剧潮 · 抖音短剧热播监测
 
-[打开日榜简报](https://bydshixing.github.io/juchao-douyin/) · [AI 漫剧](https://bydshixing.github.io/juchao-douyin/#ai-comic) · [排名变化](https://bydshixing.github.io/juchao-douyin/#changes)
+[打开日榜简报](https://bydshixing.github.io/juchao-douyin/) · [漫剧](https://bydshixing.github.io/juchao-douyin/#comics) · [排名变化](https://bydshixing.github.io/juchao-douyin/#changes)
 
-围绕[短剧工程抖音日榜](https://www.duanjugongcheng.com/cn/bangdan/douyin)前 30 名计算分组平均热度、漫剧占比和可比较的跨日升降。重点剧目保留前三名、最多两部有依据的 AI 漫剧、升降幅度最大的各一部。首字图由网页生成。点击剧名可查分类说明和来源。
+按[短剧工程的抖音平台榜](https://www.duanjugongcheng.com/cn/bangdan/douyin)顺序分析前 50 名。页面始终显示当期实际条数。若当期公布 30 部，只展示 30 部，不跨平台、榜期或来源拼接。来源直接给出的热度值以万为单位。每部剧的相对热度以当期最高值为基准，每 5 名分组计算平均热度。仅在有上期名次的情况下展示升降。
 
-这是第三方日榜的独立分析。热度值和播放量的含义不同，缺失数据不补零。漫剧标签本身无法证明使用了 AI。参见[来源声明](https://www.duanjugongcheng.com/cn/data-disclaimer)。所有日期均按北京时间展示。
+所有漫剧统一标记，保留原榜名次。未标注体裁的作品不推断类别。可搜索、排序、分页、导出当前筛选范围、分享本期指定作品。旧版漫剧分类链接仍然有效。头图为原创装饰插画，非官方剧照。
+
+数据来自第三方，热度值不代表播放量。榜期、采集时间均为北京时间。参见[来源声明](https://www.duanjugongcheng.com/cn/data-disclaimer)。
 
 ## 运行
 
@@ -19,4 +21,4 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 ## 发布范围
 
-Pages 仅发布 docs 中的五个指定静态文件。仓库保留生成简报所需的代码、核验依据和汇总。每次更新只提交汇总文件。请勿在公开仓库添加完整榜单、自有报表、访问凭证或本机数据库。
+Pages 仅发布 docs 中工作流列出的六个静态文件。仓库保留日榜计算代码、公开引用和按剧统计。自动任务仅提交汇总文件。请勿上传原始网页、剧照、简介、自有报表、访问凭证或本机数据库。

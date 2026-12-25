@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/README.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/pages.yml
+!/collector/
+!/collector/source.py
+!/collector/build.py
+!/collector/comic_evidence.json
+!/collector/test_build.py
+!/docs/
+!/docs/index.html
+!/docs/style.css
+!/docs/app.js
+!/docs/brief.json
+!/docs/mark.svg

@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-25",
+  "checked": "2026-12-25T18:37:41+08:00",
+  "total": 30,
+  "comics": 16,
+  "ai": 2,
+  "up": 1,
+  "down": 1,
+  "comparable": 2,
+  "bands": [
+    {
+      "start": 1,
+      "end": 5,
+      "avg": 7894000,
+      "comics": 4
+    },
+    {
+      "start": 6,
+      "end": 10,
+      "avg": 6928000,
+      "comics": 4
+    },
+    {
+      "start": 11,
+      "end": 15,
+      "avg": 6284000,
+      "comics": 4
+    },
+    {
+      "start": 16,
+      "end": 20,
+      "avg": 6048000,
+      "comics": 3
+    },
+    {
+      "start": 21,
+      "end": 25,
+      "avg": 4110000,
+      "comics": 1
+    },
+    {
+      "start": 26,
+      "end": 30,
+      "avg": 1266000,
+      "comics": 0
+    }
+  ],
+  "items": [
+    {
+      "title": "莞城人生",
+      "rank": 1,
+      "heat": 8650000,
+      "change": null,
+      "format": "comic",
+      "publisher": null,
+      "proof": null,
+      "note": null
+    },
+    {
+      "title": "七年错付，我不再等了",
+      "rank": 2,
+      "heat": 8100000,
+      "change": null,
+      "format": "comic",
+      "publisher": null,
+      "proof": null,
+      "note": null
+    },
+    {
+      "title": "自掏腰包，修整空地办车场",
+      "rank": 3,
+      "heat": 7820000,
+      "change": null,
+      "format": "comic",
+      "publisher": null,
+      "proof": null,
+      "note": null
+    },
+    {
+      "title": "七零从村花到翻译官",
+      "rank": 9,
+      "heat": 6650000,
+      "change": null,
+      "format": "ai_comic",
+      "publisher": "沐境灵心",
+      "proof": "https://www.newrank.cn/article/detail/34897",
+      "note": "新榜周报将《七零高干：从村花到翻译官》列为 AI 漫剧。日榜使用短标题，出品方沐境灵心及剧情相符。"
+    },
+    {
+      "title": "少年郎不能当状元",
+      "rank": 15,
+      "heat": 6160000,
+      "change": 1,
+      "format": "comic",
+      "publisher": null,
+      "proof": null,
+      "note": null
+    },
+    {
+      "title": "我隐藏身份，找到了新妈妈",
+      "rank": 16,
+      "heat": 6150000,
+      "change": -1,
+      "format": null,
+      "publisher": null,
+      "proof": null,
+      "note": null
+    },
+    {
+      "title": "发配边关，罪妻开荒养出战神",
+      "rank": 24,
+      "heat": 3370000,
+      "change": null,
+      "format": "ai_comic",
+      "publisher": "大多多动画",
+      "proof": "https://sichuan.scol.com.cn/ggxw/202610/83336918.html",
+      "note": "四川在线采访了大多多动画的创作者，报道明确介绍了这部作品的 AI 漫剧制作过程。"
+    }
+  ]
+}

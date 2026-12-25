@@ -1,0 +1,74 @@
+name: Daily digest and Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pages-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Test collector and page
+        run: |
+          python3 -B -m unittest discover -s collector
+          node --check docs/app.js
+      - uses: actions/cache/restore@v5
+        if: github.event_name != 'push'
+        with:
+          path: collector/.next-check
+          key: daily-check-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: daily-check-
+      - name: Check published daily chart
+        if: github.event_name != 'push'
+        run: python3 -B collector/build.py
+      - uses: actions/cache/save@v5
+        if: always() && github.event_name != 'push' && hashFiles('collector/.next-check') != ''
+        with:
+          key: daily-check-${{ github.run_id }}-${{ github.run_attempt }}
+          path: collector/.next-check
+      - name: Save updated statistics only
+        if: github.event_name != 'push'
+        run: |
+          if ! git diff --quiet -- docs/brief.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- docs/brief.json
+            git commit -m 'Refresh daily digest' -- docs/brief.json
+            git push origin HEAD:main
+          fi
+      - name: Prepare website
+        run: |
+          mkdir -p public
+          cp docs/index.html docs/style.css docs/mark.svg docs/app.js docs/brief.json public/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

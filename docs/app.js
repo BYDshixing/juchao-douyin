@@ -2,7 +2,6 @@
 const $ = id => document.getElementById(id);
 const svg = {
   calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18',
-  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.3',
   share:'M12 15V3m-5 5 5-5 5 5M5 11H3v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9h-2',
   external:'M14 3h7v7M21 3 10 14m0-10H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5',
   download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
@@ -15,7 +14,6 @@ function icon(key){
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+svg[key]+'"/></svg>';
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-const board='https://www.duanjugongcheng.com/cn/bangdan/douyin';
 const isFile=location.protocol==='file:';
 const esc=v=>String(v).replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
 const pct=(x,y)=>(100*x/y).toFixed(1)+'%';
@@ -28,7 +26,7 @@ const mode=()=>['#comics','#changes'].includes(location.hash)?location.hash:'#ov
 const size=10;
 let data,shown=[],sort='rank',direction=1,limit=50,page=1,loading=false,selected=null;
 function link(url, text){
-  if(!/^https:\/\/(www\.newrank\.cn|sichuan\.scol\.com\.cn|www\.duanjugongcheng\.com)\//.test(url))return '';
+  if(!/^https:\/\/(www\.newrank\.cn|sichuan\.scol\.com\.cn)\//.test(url))return '';
   return '<a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+text+icon('external')+'</a>';
 }
 function poster(r){
@@ -48,7 +46,7 @@ function updateDate(d){
   const sync=$('syncLine');
   const stamp=t=>new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
   const stale=Date.now()-Date.parse(d.checked)>3*3600e3;
-  const reason={robots:'来源访问规则待确认',rate_limit:'来源限流',timeout:'访问超时',network:'暂时无法连接',http_error:'来源暂不可用',invalid_data:'榜单校验未通过'};
+  const reason={robots:'访问规则待确认',rate_limit:'请求受限',timeout:'访问超时',network:'暂时无法连接',http_error:'榜单暂不可用',invalid_data:'榜单校验未通过'};
   const msg=isFile?'离线快照':d.failure?
     stamp(d.failure.at)+' 检查失败，'+(reason[d.failure.reason]||'已保留上期数据'):
     stale?'同步延迟，显示最近成功数据':!$('late').hidden?'等待新一期日榜':'每小时检查日榜';
@@ -56,10 +54,7 @@ function updateDate(d){
   if(sync.textContent!==status)sync.textContent=status;
   sync.classList.toggle('warn',!isFile&&(stale||!!d.failure));
   sync.hidden=false;
-  if(isFile){
-    $('policy').textContent='离线快照 · 第三方日榜';
-    $('share').hidden=true;
-  }
+  if(isFile)$('share').hidden=true;
 }
 function displaySummary(d){
   updateDate(d);
@@ -109,7 +104,7 @@ function render(){
   });
   $('scope').textContent=comics?'仅显示有漫剧标注的作品，保留在抖音原榜的名次。':changes?
     '本期 '+data.comparable+' 部有上期名次，仅列出有升降的作品。':
-    (data.total<50?'监测前 50 名，本期来源公布 '+data.total+' 部。':'本期收录前 50 名。')+'热度值不等于播放量。';
+    (data.total<50?'监测前 50 名，本期收录 '+data.total+' 部。':'本期收录前 50 名。')+'热度值不等于播放量。';
   $('count').textContent=shown.length+' 部';
   $('export').title='导出当前筛选范围的 '+shown.length+' 部';
   const totalPages=Math.max(1,Math.ceil(shown.length/size));
@@ -125,7 +120,7 @@ function render(){
   const controls=Array.from({length:totalPages},(_,i)=>i+1);
   $('pages').innerHTML=totalPages===1?'':controls.map(n=>'<button data-page="'+n+'" aria-label="第 '+n+' 页" '+(page===n?'aria-current="page"':'')+'>'+n+'</button>').join('');
   $('empty').hidden=shown.length>0;
-  $('empty').querySelector('p').textContent=keyword||limit<50?'当前范围没有匹配的剧目':comics?'本期没有来源明确标注的漫剧':'本期暂无可对比的排名升降';
+  $('empty').querySelector('p').textContent=keyword||limit<50?'当前范围没有匹配的剧目':comics?'本期没有标注为漫剧的作品':'本期暂无可对比的排名升降';
   $('export').disabled=!shown.length;
   visibleHeader();
 }
@@ -148,12 +143,6 @@ function details(r){
     link(r.proof,'相关报道')+(isFile?'':'<button id="shareTitle" class="plain">分享本剧'+icon('share')+'</button>'));
 }
 $('detail').addEventListener('close',()=>{selected=null});
-$('about').onclick=()=>show('数据说明',
-  '<p><strong>抖音热播日榜</strong><br>来源为短剧工程的抖音平台榜，最多收录前 50 名。本期实际公布 '+(data?.total||'—')+' 部。不同平台、日期和榜单分别统计。</p>'+
-  '<p><strong>热度和升降</strong><br>热度值按来源的万为单位显示。横条表示相对本期最高热度的比例。升降只比较有依据的上期名次，缺少对照时显示“—”。</p>'+
-  '<p><strong>漫剧</strong><br>来源明确标注的各类漫剧合并统计。未标注的作品不推断体裁。</p>'+
-  '<p><strong>榜期</strong><br>'+(isFile?'此文件为离线快照，保留生成时的榜期。':'云端计划每小时检查一次第三方日榜，遇到限流或缓存要求时顺延。网页每分钟读取已发布数据，不能反映抖音实时播放量。')+'原榜链接会打开来源最新一期。导出包含筛选后的全部页。</p>'+
-  link(board,'短剧工程日榜')+link('https://www.duanjugongcheng.com/cn/data-disclaimer','来源声明'));
 function reset(){
   $('query').value='';
   page=1;sort='rank';direction=1;limit=50;
@@ -209,8 +198,8 @@ $('posters').addEventListener('scroll',()=>{
   Array.from($('pager').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
 },{passive:true});
 $('export').onclick=()=>{
-  const rows=[['榜期','排名','剧名','热度值','相对本期最高热度(%)','排名变化','体裁','数据来源'],
-    ...shown.map(r=>[data.date,r.rank,r.title,r.heat,r.relative,r.change,label(r),board])];
+  const rows=[['榜期','排名','剧名','热度值','相对本期最高热度(%)','排名变化','体裁'],
+    ...shown.map(r=>[data.date,r.rank,r.title,r.heat,r.relative,r.change,label(r)])];
   const csv=rows.map(row=>row.map(val=>{
     let s=String(val??'');
     if(typeof val==='string'&&/^\s*[=+@\-]/.test(s))s="'"+s;
@@ -316,7 +305,7 @@ async function load(){
     if(first){route();initMotion();openShared()}else{if(limit===30&&data.total<=30)limit=50;render()}
   }catch{
     $('error').hidden=false;
-    $('error').textContent=data?'刷新失败，保留最近成功的日榜。':'日榜加载失败，请刷新或查看原榜。';
+    $('error').textContent=data?'刷新失败，保留最近成功的日榜。':'日榜加载失败，请稍后刷新重试。';
     if(!data)$('date').textContent='榜期待确认';
   }finally{loading=false}
 }

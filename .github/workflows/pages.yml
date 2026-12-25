@@ -36,8 +36,14 @@ jobs:
           key: daily-check-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: daily-check-
       - name: Check published daily chart
-        if: github.event_name != 'push'
-        run: python3 -B collector/build.py --scheduled
+        env:
+          DAILY_BOARD_URL: ${{ secrets.DAILY_BOARD_URL }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 -B -c 'from collector.source import chart_url; chart_url()'
+          else
+            python3 -B collector/build.py --scheduled
+          fi
       - uses: actions/cache/save@v5
         if: always() && github.event_name != 'push' && hashFiles('collector/.next-check') != ''
         with:

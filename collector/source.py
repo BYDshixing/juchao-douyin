@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from http.client import HTTPException
 import io
 import math
+import os
 import re
 import time
 from urllib.error import HTTPError, URLError
@@ -18,12 +19,12 @@ import unicodedata
 import zlib
 
 
-SOURCE = "https://www.duanjugongcheng.com/cn/bangdan/douyin"
+PATH = "/cn/bangdan/douyin"
 # Hourly workflow runs can start a few minutes late. Longer site delays win.
 INTERVAL = 45 * 60
 LIMIT = 2 * 1024 * 1024
 HEADER = ["#", "剧目", "抖音热度", "跨日涨跌", "体裁", "出品方"]
-INVALID = "短剧工程公开榜单格式变化或数据不完整，已跳过本次更新。"
+INVALID = "日榜格式变化或数据不完整，已跳过本次更新。"
 
 
 class PublicError(ValueError):
@@ -156,13 +157,10 @@ def parse(html, *, with_publisher=False):
         today = datetime.now(timezone(timedelta(hours=8))).date()
         if not 0 <= (edition - previous).days <= 30 or edition > today:
             raise PublicError()
-        return {"date": edition.isoformat(), "rows": parser.entries, "sourceUrl": SOURCE}
+        return {"date": edition.isoformat(), "rows": parser.entries}
     except (ValueError, OverflowError, AssertionError) as exc:
         raise PublicError() from exc
 
-CHART = SOURCE
-ROBOTS = urlsplit(CHART)._replace(path="/robots.txt").geturl()
-PATH = urlsplit(CHART).path
 PRODUCT = "LocalDramaMonitor"
 ROBOTS_LIMIT = 512 * 1024
 
@@ -312,10 +310,19 @@ def _get(opener, url, mime, cap):
         raise AdapterError("network", "暂时无法连接日榜来源。", retry_after=pause) from None
 
 
+def chart_url():
+    url = os.environ.get("DAILY_BOARD_URL", "").strip()
+    if not re.fullmatch(r"https://(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,63}" + re.escape(PATH), url):
+        raise AdapterError("invalid_data", "日榜地址未配置或格式错误。", retry_after=INTERVAL)
+    return url
+
+
 def fetch():
     """One fixed session, no redirect or automatic retries."""
+    chart = chart_url()
+    robots = urlsplit(chart)._replace(path="/robots.txt").geturl()
     opener = build_opener(_NoRedirect())
-    text, pause = _get(opener, ROBOTS, "text/plain", ROBOTS_LIMIT)
+    text, pause = _get(opener, robots, "text/plain", ROBOTS_LIMIT)
     try:
         delay = _policy(text)
         if delay > 5:
@@ -323,7 +330,7 @@ def fetch():
                                retry_after=max(pause, delay))
         if delay:
             time.sleep(delay)
-        html, wait = _get(opener, CHART, "text/html", LIMIT)
+        html, wait = _get(opener, chart, "text/html", LIMIT)
         pause = max(pause, wait)
         return parse(html, with_publisher=True), pause
     except AdapterError as exc:

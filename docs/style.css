@@ -1,5 +1,4 @@
 *{box-sizing:border-box}
-#source:hover{text-decoration:underline}
 .syncLine{display:flex;align-items:center;gap:9px;color:#425575;font-size:13px;margin:-4px 0 17px;line-height:1.7}
 .syncLine:before{content:"";background:#5578e5;border-radius:50%;width:7px;height:7px;flex:none}
 .syncLine.warn{color:#925000}.syncLine.warn:before{background:#d08416}

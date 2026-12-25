@@ -12,6 +12,8 @@ import source
 
 
 CHECKED = datetime.fromisoformat("2026-01-02T00:00:00+08:00")
+CHART = "https://example.org/cn/bangdan/douyin"
+ROBOTS = "https://example.org/robots.txt"
 
 
 def fixture():
@@ -31,7 +33,7 @@ class Response(io.BytesIO):
         super().__init__(body.encode())
         self.url = url
         self.status = 200
-        self.headers = {"Content-Type": "text/plain" if url == source.ROBOTS else "text/html"}
+        self.headers = {"Content-Type": "text/plain" if url == ROBOTS else "text/html"}
 
     def geturl(self):
         return self.url
@@ -109,13 +111,22 @@ class DigestTests(TestCase):
                 self.assertIsNone(build.summarize(test, CHECKED)["items"][0]["proof"])
 
     @patch("source.build_opener")
+    def test_invalid_config_makes_no_requests(self, opener):
+        for url in ("", CHART + "?id=123", CHART.replace("https:", "http:"), "https://user@" + CHART[8:]):
+            with patch.dict("os.environ", DAILY_BOARD_URL=url), self.assertRaises(source.AdapterError):
+                source.fetch()
+        opener.assert_not_called()
+
+    @patch.dict("os.environ", DAILY_BOARD_URL=CHART)
+    @patch("source.build_opener")
     def test_blocked_robots_stops_before_requesting_chart(self, opener):
         http = opener.return_value.open
-        http.return_value = Response(source.ROBOTS, "User-agent: *\nDisallow: /cn/bangdan/*")
+        http.return_value = Response(ROBOTS, "User-agent: *\nDisallow: /cn/bangdan/*")
         with self.assertRaises(source.AdapterError):
             source.fetch()
-        self.assertEqual([c.args[0].full_url for c in http.call_args_list], [source.ROBOTS])
+        self.assertEqual([c.args[0].full_url for c in http.call_args_list], [ROBOTS])
 
+    @patch.dict("os.environ", DAILY_BOARD_URL=CHART)
     @patch("source.build_opener")
     def test_allowed_single_page(self, opener):
         http = opener.return_value.open
@@ -125,12 +136,12 @@ class DigestTests(TestCase):
         for n in range(1, 31):
             chart += (f'<tr><td>{n}</td><td><a href="/cn/bangdan/ju/id-{n}">作品{n}</a></td>'
                       '<td>123.5</td><td>—</td><td>漫剧</td><td>出品方</td></tr>')
-        http.side_effect = [Response(source.ROBOTS, "User-agent: *\nAllow: /cn/"),
-                            Response(source.CHART, chart + "</table>")]
+        http.side_effect = [Response(ROBOTS, "User-agent: *\nAllow: /cn/"),
+                            Response(CHART, chart + "</table>")]
         result, wait = source.fetch()
         self.assertEqual(wait, source.INTERVAL)
         self.assertEqual([c.args[0].full_url for c in http.call_args_list],
-                         [source.ROBOTS, source.CHART])
+                         [ROBOTS, CHART])
         self.assertEqual(result["date"], "2024-01-01")
         self.assertEqual(result["rows"][0]["heat"], 1235000)
         self.assertEqual(result["rows"][0]["publisher"], "出品方")

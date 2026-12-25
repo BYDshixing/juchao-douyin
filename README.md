@@ -21,4 +21,4 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 ## 发布范围
 
-Pages 仅发布 docs 中工作流列出的六个静态文件。仓库保留日榜计算代码、公开引用和按剧统计。自动任务仅提交汇总文件。请勿上传原始网页、剧照、简介、自有报表、访问凭证或本机数据库。
+运行 `python -B collector/bundle.py` 可将样式、脚本、插画与榜期数据打包成单个网页。Pages 仅发布生成的 public/index.html 和 public/brief.json，后者用于联网刷新。将 index.html 保存到电脑上也能离线打开。请勿上传原始网页、剧照、简介、自有报表、访问凭证或本机数据库。

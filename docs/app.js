@@ -290,10 +290,10 @@ async function load(){
   if(loading||$('detail').open)return;
   loading=true;
   try{
-    const offline=$('brief');
-    const response=offline?null:await fetch('./brief.json',{cache:'no-cache',signal:AbortSignal.timeout?.(18000)});
-    if(!offline&&!response.ok)throw Error();
-    const next=offline?JSON.parse(offline.textContent):await response.json();
+    const embedded=!data&&$('brief');
+    const response=embedded?null:await fetch('./brief.json',{cache:'no-cache',signal:AbortSignal.timeout?.(18000)});
+    if(!embedded&&!response.ok)throw Error();
+    const next=embedded?JSON.parse(embedded.textContent):await response.json();
     if(!valid(next)||data&&(next.date<data.date||Date.parse(next.checked)<Date.parse(data.checked)))throw Error();
     $('error').hidden=true;
     if(data&&JSON.stringify(next)===JSON.stringify(data)){updateDate(data);return}

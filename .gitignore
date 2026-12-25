@@ -7,6 +7,7 @@
 !/collector/
 !/collector/source.py
 !/collector/build.py
+!/collector/bundle.py
 !/collector/comic_evidence.json
 !/collector/test_build.py
 !/docs/

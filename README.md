@@ -13,7 +13,7 @@
 
 - 榜单按原始顺序展示，不跨平台或榜期拼接。仅在有上期名次时计算升降。
 - 热度值以万为单位。横条以当期最高热度为基准，分布图每 5 名计算一组平均值。
-- 漫剧统一标记。未标注体裁的作品不推断类别。榜首配图为原创插画。
+- 漫剧统一标记。未标注体裁的作品不推断类别。前三名卡片随榜单自动更新剧名、排名和热度值，无需配图。
 
 </details>
 
@@ -30,4 +30,4 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 ## 发布范围
 
-运行 `python -B collector/bundle.py` 可将样式、脚本、插画与榜期数据打包成单个网页。Pages 仅发布生成的 public/index.html 和 public/brief.json，后者用于联网刷新。将 index.html 保存到电脑上也能离线打开。请勿上传原始网页、剧照、简介、自有报表、访问凭证或本机数据库。
+运行 `python -B collector/bundle.py` 可将样式、脚本与榜期数据打包成单个网页。Pages 仅发布生成的 public/index.html 和 public/brief.json，后者用于联网刷新。将 index.html 保存到电脑上也能离线打开。请勿上传原始网页、剧照、简介、自有报表、访问凭证或本机数据库。

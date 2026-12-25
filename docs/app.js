@@ -9,7 +9,7 @@ const svg = {
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   close:'M5 5l14 14M19 5 5 19',next:'M9 5l7 7-7 7',arrow:'M12 20V4m-6 6 6-6 6 6',
   fire:'M13 2c.7 5-4 6-2 10 2-1 3-3 4-5 9 7 4 15-3 15C4 22 1 14 6 9c0 1 1 2 1 2s0-6 6-9Z',
-  trend:'M3 4v16h18M7 15l5-5 3 3 6-7m-5 0h5v5'
+  crown:'M2 6l5 4 5-7 5 7 5-4-3 11H5L2 6ZM6 21h12'
 };
 function icon(key){
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+svg[key]+'"/></svg>';
@@ -32,9 +32,12 @@ function link(url, text){
   return '<a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+text+icon('external')+'</a>';
 }
 function poster(r){
-  return '<button class="poster" data-open="'+r.rank+'" style="--image:var(--art'+r.rank+')">'+
-    '<span class="scene"></span><span class="pos"><em>0'+r.rank+'</em></span>'+
-    '<span class="caption"><b>'+esc(r.title)+'</b><span>'+icon('fire')+'热度值 '+wan(r.heat)+'</span></span>'+
+  const format=r.format==='comic'?'<span class="kind">漫剧</span>':'';
+  return '<button class="poster" data-open="'+r.rank+'" title="'+esc(r.title)+'">'+
+    '<span class="place" aria-hidden="true">0'+r.rank+'</span>'+
+    '<span class="pos">'+icon('crown')+'<strong>TOP '+r.rank+'</strong>'+format+'</span>'+
+    '<b class="cardTitle">'+esc(r.title)+'</b>'+
+    '<span class="cardHeat">'+icon('fire')+'热度值 <strong>'+wan(r.heat)+'</strong></span>'+
     '<span class="open">'+icon('next')+'</span></button>';
 }
 function updateDate(d){
@@ -61,10 +64,11 @@ function updateDate(d){
 function displaySummary(d){
   updateDate(d);
   $('posters').innerHTML=d.items.slice(0,3).map(poster).join('');
+  $('posters').scrollLeft=0;
   $('pager').innerHTML=[1,2,3].map(i=>'<button aria-label="查看第 '+i+' 名" aria-pressed="'+(i===1)+'"></button>').join('');
   $('stats').innerHTML=[['上榜剧目',d.total,'#overview'],['漫剧',d.comics,'#comics'],['排名升降',d.up+d.down,'#changes']].map(([k,v,href])=>
     '<a href="'+href+'"><span>'+k+'</span><strong>'+v+'</strong><small>部</small></a>').join('');
-  $('splits').innerHTML='<span class="up">↑ 上升 '+d.up+'</span><span class="down">↓ 下降 '+d.down+'</span><span>缺上期名次 '+(d.total-d.comparable)+'</span>';
+  $('splits').innerHTML='<span class="up">↑ 上升 '+d.up+'</span><span class="down">↓ 下降 '+d.down+'</span><span>可对比 '+d.comparable+' 部</span>';
   const peak=Math.max(1,...d.bands.map(b=>b.avg||0));
   $('bars').innerHTML=d.bands.map(b=>'<div class="figure"><span>'+b.start+'–'+b.end+' 名</span><div class="track"><i style="width:'+pct(b.avg||0,peak)+'"></i></div><b>'+wan(b.avg)+'</b></div>').join('');
   const top=d.bands[0],end=d.bands.at(-1);
@@ -81,12 +85,6 @@ function movement(change){
 function titles(r){
   return '<button class="drama" data-open="'+r.rank+'"><span><b>'+esc(r.title)+'</b>'+
          (r.format?'<small>漫剧</small>':'')+'</span></button>';
-}
-function artFor(r){
-  if(r.rank<4)return r.rank;
-  if(r.title==='七零从村花到翻译官')return 4;
-  if(r.title==='发配边关，罪妻开荒养出战神')return 5;
-  return null;
 }
 function render(){
   if(!data)return;
@@ -139,19 +137,21 @@ function show(title,html){
 function details(r){
   selected=r;
   const group=data.bands.find(b=>b.start<=r.rank&&b.end>=r.rank);
-  const art=artFor(r);
-  show(r.title,(art?'<div class="detailArt" style="--image:var(--art'+art+')" aria-hidden="true"></div>':'')+'<p><strong>'+esc(data.date)+'　抖音热播榜第 '+r.rank+' 名</strong>'+(r.format?'　漫剧':'')+'</p>'+
-    '<p>热度值　'+wan(r.heat)+'　　排名变化　'+movement(r.change)+'</p>'+
-    '<p>同组（第 '+group.start+'–'+group.end+' 名）平均热度值为 '+wan(group.avg)+'。'+
-    (num(r.relative)?'本剧热度值相当于本期最高值的 '+r.relative+'%。':'')+'</p>'+
-    '<p>来源未提供播放量。'+(!num(r.change)?'缺少上期名次，无法判断涨跌。':'上期第 '+(r.rank+r.change)+' 名。')+'</p>'+
+  const metric=(name,value)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>';
+  const previous=num(r.change)?metric('上期排名','第 '+(r.rank+r.change)+' 名')+metric('排名变化',movement(r.change)):'';
+  const heat=num(r.heat)?metric('热度值',wan(r.heat)):'';
+  const average=num(group.avg)?metric('第 '+group.start+'–'+group.end+' 名平均热度值',wan(group.avg)):'';
+  const relative=num(r.relative)?'<div class="relativeHeat"><span>相对本期最高热度</span><strong>'+r.relative+'%</strong>'+
+    '<div class="track"><i style="width:'+r.relative+'%"></i></div></div>':'';
+  show(r.title,'<p>'+esc(data.date)+'　抖音爆款短剧日榜'+(r.format?'　漫剧':'')+'</p>'+
+    '<dl class="metrics">'+metric('本期排名','第 '+r.rank+' 名')+heat+previous+average+'</dl>'+relative+
     link(r.proof,'相关报道')+(isFile?'':'<button id="shareTitle" class="plain">分享本剧'+icon('share')+'</button>'));
 }
 $('detail').addEventListener('close',()=>{selected=null});
 $('about').onclick=()=>show('数据说明',
   '<p><strong>抖音热播日榜</strong><br>来源为短剧工程的抖音平台榜，最多收录前 50 名。本期实际公布 '+(data?.total||'—')+' 部。不同平台、日期和榜单分别统计。</p>'+
   '<p><strong>热度和升降</strong><br>热度值按来源的万为单位显示。横条表示相对本期最高热度的比例。升降只比较有依据的上期名次，缺少对照时显示“—”。</p>'+
-  '<p><strong>漫剧</strong><br>来源明确标注的各类漫剧合并统计。未标注的作品不推断体裁。榜首配图为原创插画，与官方剧照无关。</p>'+
+  '<p><strong>漫剧</strong><br>来源明确标注的各类漫剧合并统计。未标注的作品不推断体裁。</p>'+
   '<p><strong>榜期</strong><br>'+(isFile?'此文件为离线快照，保留生成时的榜期。':'云端计划每小时检查一次第三方日榜，遇到限流或缓存要求时顺延。网页每分钟读取已发布数据，不能反映抖音实时播放量。')+'原榜链接会打开来源最新一期。导出包含筛选后的全部页。</p>'+
   link(board,'短剧工程日榜')+link('https://www.duanjugongcheng.com/cn/data-disclaimer','来源声明'));
 function reset(){

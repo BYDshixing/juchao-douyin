@@ -15,16 +15,13 @@ def bundle():
                          allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
     logo = "data:image/svg+xml;base64," + b64encode((DOCS / "mark.svg").read_bytes()).decode()
     html = read("index.html").replace("./mark.svg", logo)
-    scripts = []
-    for name in ("art.js", "app.js"):
-        scripts.append(read(name))
-        html, count = re.subn(r'<script defer src="\./'+re.escape(name)+r'(?:\?v=\d+)?"></script>', "", html)
-        if count != 1:
-            raise ValueError(f"Missing script {name}")
+    js = read("app.js")
+    html, count = re.subn(r'<script defer src="\./app\.js(?:\?v=\d+)?"></script>', "", html)
+    if count != 1:
+        raise ValueError("Missing app.js")
     css = read("style.css")
     html, count = re.subn(r'<link rel="stylesheet" href="\./style\.css(?:\?v=\d+)?">',
                           lambda _: "<style>"+css+"</style>", html)
-    js = "\n".join(scripts)
     if count != 1 or "</script" in js.lower() or "</style" in css.lower():
         raise ValueError("Cannot inline the page assets")
     return html.replace("</body>", '<script type="application/json" id="brief">'+payload+

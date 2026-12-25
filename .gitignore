@@ -10,10 +10,10 @@
 !/collector/bundle.py
 !/collector/comic_evidence.json
 !/collector/test_build.py
+!/collector/test_rank_cards.cjs
 !/docs/
 !/docs/index.html
 !/docs/style.css
 !/docs/app.js
-!/docs/art.js
 !/docs/brief.json
 !/docs/mark.svg

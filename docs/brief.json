@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-25",
-  "checked": "2026-12-25T23:41:34+08:00",
+  "date": "2026-12-26",
+  "checked": "2026-12-27T00:21:56+08:00",
   "total": 30,
   "comics": 16,
-  "up": 1,
-  "down": 1,
-  "comparable": 2,
+  "up": 0,
+  "down": 0,
+  "comparable": 0,
   "bands": [
     {
       "start": 1,
       "end": 5,
-      "avg": 7894000,
+      "avg": 7890000,
       "comics": 4
     },
     {
       "start": 6,
       "end": 10,
-      "avg": 6928000,
+      "avg": 6908000,
       "comics": 4
     },
     {
       "start": 11,
       "end": 15,
-      "avg": 6284000,
+      "avg": 6260000,
       "comics": 4
     },
     {
       "start": 16,
       "end": 20,
-      "avg": 6048000,
+      "avg": 6024000,
       "comics": 3
     },
     {
       "start": 21,
       "end": 25,
-      "avg": 4110000,
+      "avg": 4090000,
       "comics": 1
     },
     {
       "start": 26,
       "end": 30,
-      "avg": 1266000,
+      "avg": 1262000,
       "comics": 0
     }
   ],
@@ -48,7 +48,7 @@
     {
       "title": "莞城人生",
       "rank": 1,
-      "heat": 8650000,
+      "heat": 8640000,
       "change": null,
       "format": "comic",
       "proof": null,
@@ -57,16 +57,16 @@
     {
       "title": "七年错付，我不再等了",
       "rank": 2,
-      "heat": 8100000,
+      "heat": 8140000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 93.6
+      "relative": 94.2
     },
     {
       "title": "自掏腰包，修整空地办车场",
       "rank": 3,
-      "heat": 7820000,
+      "heat": 7810000,
       "change": null,
       "format": "comic",
       "proof": null,
@@ -75,29 +75,29 @@
     {
       "title": "浮华之外，得见真心",
       "rank": 4,
-      "heat": 7500000,
+      "heat": 7480000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 86.7
+      "relative": 86.6
     },
     {
       "title": "做兄弟，在心中",
       "rank": 5,
-      "heat": 7400000,
+      "heat": 7380000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 85.5
+      "relative": 85.4
     },
     {
       "title": "东北阿姨成了他靠山",
       "rank": 6,
-      "heat": 7350000,
+      "heat": 7320000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 85.0
+      "relative": 84.7
     },
     {
       "title": "我救了顾家，他们却丢了我儿子",
@@ -106,178 +106,178 @@
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 82.3
+      "relative": 82.4
     },
     {
       "title": "念记老卤",
       "rank": 8,
-      "heat": 7010000,
+      "heat": 6990000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 81.0
+      "relative": 80.9
     },
     {
       "title": "七零从村花到翻译官",
       "rank": 9,
-      "heat": 6650000,
+      "heat": 6630000,
       "change": null,
       "format": "comic",
       "proof": "https://www.newrank.cn/article/detail/34897",
-      "relative": 76.9
+      "relative": 76.7
     },
     {
       "title": "猪圈倒了，薄荷火了",
       "rank": 10,
-      "heat": 6510000,
+      "heat": 6480000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 75.3
+      "relative": 75.0
     },
     {
       "title": "岁岁有了东北好妈妈",
       "rank": 11,
-      "heat": 6430000,
-      "change": null,
-      "format": "comic",
-      "proof": null,
-      "relative": 74.3
-    },
-    {
-      "title": "一屋烟火，两样人心",
-      "rank": 12,
       "heat": 6410000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 74.1
+      "relative": 74.2
+    },
+    {
+      "title": "一屋烟火，两样人心",
+      "rank": 12,
+      "heat": 6380000,
+      "change": null,
+      "format": "comic",
+      "proof": null,
+      "relative": 73.8
     },
     {
       "title": "父皇别慌，福星多多来啦",
       "rank": 13,
-      "heat": 6230000,
+      "heat": 6210000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 72.0
+      "relative": 71.9
     },
     {
       "title": "同事请客，刷的却是我的卡",
       "rank": 14,
-      "heat": 6190000,
+      "heat": 6170000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 71.6
+      "relative": 71.4
     },
     {
       "title": "少年郎不能当状元",
       "rank": 15,
-      "heat": 6160000,
-      "change": 1,
+      "heat": 6130000,
+      "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 71.2
+      "relative": 70.9
     },
     {
       "title": "我隐藏身份，找到了新妈妈",
       "rank": 16,
-      "heat": 6150000,
-      "change": -1,
+      "heat": 6130000,
+      "change": null,
       "format": null,
       "proof": null,
-      "relative": 71.1
+      "relative": 70.9
     },
     {
       "title": "路争",
       "rank": 17,
-      "heat": 6100000,
+      "heat": 6080000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 70.5
+      "relative": 70.4
     },
     {
       "title": "15年青春苦守，未婚夫装穷归来",
       "rank": 18,
-      "heat": 6040000,
+      "heat": 6010000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 69.8
+      "relative": 69.6
     },
     {
       "title": "督军府大小姐，这枪我不封了",
       "rank": 19,
-      "heat": 6010000,
+      "heat": 5990000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 69.5
+      "relative": 69.3
     },
     {
       "title": "一顿饭钱，毁了六千万合同",
       "rank": 20,
-      "heat": 5940000,
+      "heat": 5910000,
       "change": null,
       "format": "comic",
       "proof": null,
-      "relative": 68.7
+      "relative": 68.4
     },
     {
       "title": "嫌疑人的秘密",
       "rank": 21,
-      "heat": 5410000,
+      "heat": 5390000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 62.5
+      "relative": 62.4
     },
     {
       "title": "五十岁隐藏身份，我遇见真爱",
       "rank": 22,
-      "heat": 5180000,
+      "heat": 5160000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 59.9
+      "relative": 59.7
     },
     {
       "title": "沈小姐她不干了",
       "rank": 23,
-      "heat": 4190000,
+      "heat": 4170000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 48.4
+      "relative": 48.3
     },
     {
       "title": "发配边关，罪妻开荒养出战神",
       "rank": 24,
-      "heat": 3370000,
+      "heat": 3350000,
       "change": null,
       "format": "comic",
       "proof": "https://sichuan.scol.com.cn/ggxw/202610/83336918.html",
-      "relative": 39.0
+      "relative": 38.8
     },
     {
       "title": "修仙满级回来后，我儿孙满堂了",
       "rank": 25,
-      "heat": 2400000,
+      "heat": 2380000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 27.7
+      "relative": 27.5
     },
     {
       "title": "闪婚后，许小姐她一胎双宝",
       "rank": 26,
-      "heat": 2350000,
+      "heat": 2330000,
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 27.2
+      "relative": 27.0
     },
     {
       "title": "重生之我在短剧里当保姆",
@@ -295,7 +295,7 @@
       "change": null,
       "format": null,
       "proof": null,
-      "relative": 12.9
+      "relative": 13.0
     },
     {
       "title": "妈妈当保安",

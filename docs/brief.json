@@ -315,5 +315,9 @@
       "proof": null,
       "relative": 9.0
     }
-  ]
+  ],
+  "failure": {
+    "reason": "invalid_data",
+    "at": "2027-01-02T00:43:39+08:00"
+  }
 }
